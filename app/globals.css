@@ -1,0 +1,117 @@
+/*
+ * Margem+ — Design System tokens.
+ * Dark, denso, honesto: terminal, não cassino. Verde é o único acento;
+ * semânticas mapeadas ao domínio (vermelho, âmbar/amarelo, azul informativo).
+ */
+:root {
+  /* fundos — profundidade por degrau + borda 1px, sem sombra */
+  --bg-0: #0c0e0d; /* página */
+  --bg-1: #14171500; /* card (com alpha p/ leveza) */
+  --bg-1: #141715;
+  --bg-2: #1b1f1c; /* input · hover */
+  --bg-3: #252a26; /* pressed */
+
+  --border-1: #24282500; /* hairline */
+  --border-1: #242825;
+  --border-2: #363c37; /* mais forte */
+
+  /* texto */
+  --text-1: #f1f4ef; /* primário */
+  --text-2: #b4bbb2; /* secundário */
+  --text-3: #79817a; /* muted */
+
+  /* acento e semânticas */
+  --green: #46d17f;
+  --green-ink: #05230f; /* texto sobre verde */
+  --ev-positive: #46d17f;
+
+  --red: #f2726f;
+  --red-dim: rgba(242, 114, 111, 0.13);
+  --amber: #f3b74e;
+  --amber-dim: rgba(243, 183, 78, 0.13);
+  --blue: #62a6f6;
+  --blue-dim: rgba(98, 166, 246, 0.13);
+
+  /* raios */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --font-ui: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg-0);
+  color: var(--text-1);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* rolagem horizontal sem barra visível (o "espião" do próximo item sinaliza o scroll) */
+.no-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
+}
+
+/* esconde em telas estreitas (ex.: nome do usuário no TopBar) pra evitar colisão */
+@media (max-width: 560px) {
+  .hide-narrow {
+    display: none;
+  }
+}
+
+/* skeleton de carregamento — shimmer sutil no tema escuro */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-2);
+}
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.05),
+    transparent
+  );
+  animation: skeleton-shimmer 1.3s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
