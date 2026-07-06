@@ -19,7 +19,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import { Avatar } from '@/components/ui/Avatar';
 import { TeamLogo } from '@/components/ui/TeamLogo';
 import { Skeleton } from '@/components/ui/Skeleton';
-import MatchSummaryPage from './summary/page';
+import { MatchSummaryView } from './summary/MatchSummaryView';
 
 const TABS = ['Escalação', 'Gols', 'Estatísticas', 'Cartões'] as const;
 
@@ -114,7 +114,7 @@ export default function MatchPage({ params }: { params: { id: string } }) {
           {top === 'oportunidades' ? (
             <MatchOpportunities matchId={params.id} />
           ) : top === 'analise' ? (
-            <MatchSummaryPage params={{ id: params.id }} embedded />
+            <MatchSummaryView id={params.id} embedded />
           ) : (
             <>
               <Tabs tabs={[...TABS]} value={subTab} onChange={setSubTab} />

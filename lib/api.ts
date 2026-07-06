@@ -152,6 +152,7 @@ export interface MatchDetail {
   id: string;
   kickoffAt: string;
   status: MatchStatus;
+  elapsed: number | null; // minuto atual (ao vivo)
   round: string | null;
   refereeName: string | null;
   homeTeam: TeamRef;
