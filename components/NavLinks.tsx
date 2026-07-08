@@ -6,7 +6,8 @@ import { usePathname } from 'next/navigation';
 const LINKS = [
   // no mobile a marca "Margem+" já leva à home, então "Partidas" some pra caber
   { href: '/', label: 'Partidas', hideNarrow: true },
-  { href: '/oportunidades', label: 'Oportunidades', hideNarrow: false },
+  { href: '/oportunidades', label: 'Oportunidades', hideNarrow: true },
+  { href: '/planos', label: 'Planos', hideNarrow: false },
 ];
 
 /** Navegação principal do TopBar, com destaque da rota ativa. */

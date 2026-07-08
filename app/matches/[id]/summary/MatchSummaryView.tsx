@@ -13,6 +13,7 @@ import {
   getMatchSummary,
 } from '@/lib/api';
 import { formatMatchDate, roundLabel, toPercent } from '@/lib/format';
+import { useSubscription } from '@/components/SubscriptionProvider';
 import { TeamLogo } from '@/components/ui/TeamLogo';
 import { Tabs } from '@/components/ui/Tabs';
 import { Tag } from '@/components/ui/Tag';
@@ -836,6 +837,7 @@ function MarketSection({
   onExplain: () => void;
 }) {
   const [showAll, setShowAll] = useState(false);
+  const { isSubscribed } = useSubscription();
   const lines = buildLines(dist);
   const focus = focusLines(lines);
   const shown = showAll ? lines : focus;
@@ -917,6 +919,8 @@ function MarketSection({
             ))}
           </div>
 
+          {!isSubscribed && <OddsPaywall />}
+
           {hidden > 0 && (
             <button
               type="button"
@@ -951,6 +955,46 @@ function MarketSection({
   );
 }
 
+/** CTA de assinatura mostrado sob as linhas quando as odds estão travadas. */
+function OddsPaywall() {
+  return (
+    <Link
+      href="/planos"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+        marginTop: 12,
+        padding: '12px 14px',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid var(--border-1)',
+        background: 'rgba(34,197,94,0.06)',
+      }}
+    >
+      <span style={{ fontSize: 16 }} aria-hidden>
+        🔒
+      </span>
+      <span style={{ flex: 1, font: '500 13px var(--font-ui)', color: 'var(--text-2)', lineHeight: 1.4 }}>
+        As chances são grátis. Assine para ver a{' '}
+        <strong style={{ color: 'var(--text-1)', fontWeight: 600 }}>odd de valor</strong>{' '}
+        (vale a partir de) de cada linha.
+      </span>
+      <span
+        style={{
+          font: '600 13px var(--font-ui)',
+          color: 'var(--green-ink)',
+          background: 'var(--green)',
+          borderRadius: 'var(--radius-sm)',
+          padding: '7px 12px',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        Assinar
+      </span>
+    </Link>
+  );
+}
+
 function LineRow({ line }: { line: Line }) {
   return (
     <div
@@ -980,7 +1024,9 @@ function chanceColor(p: number): string {
 }
 
 function Chance({ p, minOdd }: { p: number; minOdd: string | null }) {
+  const { isSubscribed } = useSubscription();
   const color = chanceColor(p);
+  const locked = !isSubscribed; // a % é grátis; a odd de valor é premium
   return (
     <div style={{ display: 'grid', gap: 3 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -1016,9 +1062,12 @@ function Chance({ p, minOdd }: { p: number; minOdd: string | null }) {
           color: 'var(--text-3)',
           textAlign: 'right',
           minHeight: 14,
+          filter: locked && minOdd ? 'blur(4px)' : undefined,
+          userSelect: locked ? 'none' : undefined,
         }}
+        aria-hidden={locked && !!minOdd}
       >
-        {minOdd ? `vale ≥ ${minOdd}` : ''}
+        {minOdd ? `vale ≥ ${locked ? '0,00' : minOdd}` : ''}
       </span>
     </div>
   );

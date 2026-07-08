@@ -294,3 +294,50 @@ export interface MatchOpportunity {
 export function listMatchOpportunities(id: string): Promise<MatchOpportunity[]> {
   return getJson<MatchOpportunity[]>(`/matches/${id}/opportunities`);
 }
+
+/* ---- Billing / assinaturas ---- */
+
+export interface Plan {
+  id: string;
+  name: string;
+  description: string | null;
+  amountCents: number;
+  currency: string;
+  interval: 'month' | 'year';
+}
+
+export type SubscriptionStatus =
+  | 'incomplete'
+  | 'incomplete_expired'
+  | 'trialing'
+  | 'active'
+  | 'past_due'
+  | 'canceled'
+  | 'unpaid';
+
+export interface MySubscription {
+  status: SubscriptionStatus;
+  planId: string | null;
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+}
+
+/** Planos ativos (vitrine pública). */
+export function listPlans(): Promise<Plan[]> {
+  return getJson<Plan[]>('/plans');
+}
+
+/** Assinatura do usuário logado (null se nunca assinou). */
+export function getMySubscription(): Promise<MySubscription | null> {
+  return getJson<MySubscription | null>('/subscriptions/me');
+}
+
+/** Inicia o checkout hospedado da Stripe; devolve a URL de redirect. */
+export function createCheckout(planId: string): Promise<{ url: string | null }> {
+  return postJson<{ url: string | null }>('/subscriptions/checkout', { planId });
+}
+
+/** Assinatura que dá acesso premium (ativa ou em teste). */
+export function isActiveSubscription(sub: MySubscription | null): boolean {
+  return !!sub && (sub.status === 'active' || sub.status === 'trialing');
+}

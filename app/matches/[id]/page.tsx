@@ -14,6 +14,7 @@ import {
 } from '@/lib/api';
 import { formatMatchDate, roundLabel } from '@/lib/format';
 import { fmtOdd, fmtPercent, pickLabel } from '@/lib/markets';
+import { useSubscription } from '@/components/SubscriptionProvider';
 import { Badge } from '@/components/ui/Badge';
 import { Tabs } from '@/components/ui/Tabs';
 import { Avatar } from '@/components/ui/Avatar';
@@ -131,6 +132,7 @@ export default function MatchPage({ params }: { params: { id: string } }) {
 }
 
 function MatchOpportunities({ matchId }: { matchId: string }) {
+  const { isSubscribed } = useSubscription();
   const [items, setItems] = useState<MatchOpportunity[] | null>(null);
   const [error, setError] = useState(false);
 
@@ -165,28 +167,84 @@ function MatchOpportunities({ matchId }: { matchId: string }) {
 
   return (
     <div>
-      <p
-        style={{
-          font: '400 13px/1.5 var(--font-ui)',
-          color: 'var(--text-3)',
-          margin: '0 0 16px',
-        }}
-      >
-        As apostas mais{' '}
-        <strong style={{ color: 'var(--text-2)', fontWeight: 600 }}>equilibradas</strong>{' '}
-        deste jogo: seguras (60–70%) e que ainda pagam decente. Cada uma mostra a
-        odd mínima pra valer a pena — compare com a odd da sua casa.
-      </p>
+      {isSubscribed ? (
+        <p
+          style={{
+            font: '400 13px/1.5 var(--font-ui)',
+            color: 'var(--text-3)',
+            margin: '0 0 16px',
+          }}
+        >
+          As apostas mais{' '}
+          <strong style={{ color: 'var(--text-2)', fontWeight: 600 }}>equilibradas</strong>{' '}
+          deste jogo: seguras (60–70%) e que ainda pagam decente. Cada uma mostra a
+          odd mínima pra valer a pena — compare com a odd da sua casa.
+        </p>
+      ) : (
+        <OpportunitiesPaywall count={items.length} />
+      )}
       <div style={{ display: 'grid', gap: 10 }}>
         {items.map((o) => (
-          <MatchOpportunityRow key={`${o.market}-${o.side}-${o.threshold}`} o={o} />
+          <MatchOpportunityRow
+            key={`${o.market}-${o.side}-${o.threshold}`}
+            o={o}
+            locked={!isSubscribed}
+          />
         ))}
       </div>
     </div>
   );
 }
 
-function MatchOpportunityRow({ o }: { o: MatchOpportunity }) {
+/** Banner de assinatura no topo do feed de oportunidades da partida. */
+function OpportunitiesPaywall({ count }: { count: number }) {
+  return (
+    <Link
+      href="/planos"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 12,
+        margin: '0 0 16px',
+        padding: '14px 16px',
+        borderRadius: 'var(--radius-md)',
+        border: '1px solid var(--green)',
+        background: 'rgba(34,197,94,0.06)',
+      }}
+    >
+      <span style={{ fontSize: 18 }} aria-hidden>
+        🔒
+      </span>
+      <span style={{ flex: 1, font: '500 13px/1.4 var(--font-ui)', color: 'var(--text-2)' }}>
+        Encontramos{' '}
+        <strong style={{ color: 'var(--text-1)', fontWeight: 700 }}>
+          {count} {count === 1 ? 'oportunidade' : 'oportunidades'}
+        </strong>{' '}
+        neste jogo. Assine para ver as chances e as odds de valor.
+      </span>
+      <span
+        style={{
+          font: '600 13px var(--font-ui)',
+          color: 'var(--green-ink)',
+          background: 'var(--green)',
+          borderRadius: 'var(--radius-sm)',
+          padding: '7px 12px',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        Assinar
+      </span>
+    </Link>
+  );
+}
+
+function MatchOpportunityRow({
+  o,
+  locked,
+}: {
+  o: MatchOpportunity;
+  locked: boolean;
+}) {
   return (
     <div
       style={{
@@ -208,12 +266,22 @@ function MatchOpportunityRow({ o }: { o: MatchOpportunity }) {
           {o.sampleSize} jogos de histórico
         </div>
       </div>
-      <div style={{ textAlign: 'right', display: 'grid', gap: 2, flexShrink: 0 }}>
+      <div
+        style={{
+          textAlign: 'right',
+          display: 'grid',
+          gap: 2,
+          flexShrink: 0,
+          filter: locked ? 'blur(5px)' : undefined,
+          userSelect: locked ? 'none' : undefined,
+        }}
+        aria-hidden={locked}
+      >
         <span className="mono" style={{ font: '700 18px var(--font-mono)', color: 'var(--green)' }}>
-          {fmtPercent(o.prob)}
+          {locked ? '00%' : fmtPercent(o.prob)}
         </span>
         <span className="mono" style={{ font: '600 13px var(--font-mono)', color: 'var(--text-2)', whiteSpace: 'nowrap' }}>
-          vale ≥ {fmtOdd(o.minOdd)}
+          vale ≥ {locked ? '0,00' : fmtOdd(o.minOdd)}
         </span>
       </div>
     </div>

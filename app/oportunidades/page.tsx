@@ -5,10 +5,12 @@ import Link from 'next/link';
 import { Opportunity, listOpportunities } from '@/lib/api';
 import { formatMatchDate } from '@/lib/format';
 import { fmtOdd, fmtPercent, pickLabel } from '@/lib/markets';
+import { useSubscription } from '@/components/SubscriptionProvider';
 import { TeamLogo } from '@/components/ui/TeamLogo';
 import { Skeleton } from '@/components/ui/Skeleton';
 
 export default function OpportunitiesPage() {
+  const { isSubscribed } = useSubscription();
   const [items, setItems] = useState<Opportunity[] | null>(null);
   const [error, setError] = useState(false);
 
@@ -45,6 +47,42 @@ export default function OpportunitiesPage() {
         compare com a odd da sua casa.
       </p>
 
+      {!isSubscribed && items && items.length > 0 && (
+        <Link
+          href="/planos"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            margin: '0 0 20px',
+            padding: '14px 16px',
+            borderRadius: 'var(--radius-md)',
+            border: '1px solid var(--green)',
+            background: 'rgba(34,197,94,0.06)',
+          }}
+        >
+          <span style={{ fontSize: 18 }} aria-hidden>
+            🔒
+          </span>
+          <span style={{ flex: 1, font: '500 13px/1.4 var(--font-ui)', color: 'var(--text-2)' }}>
+            As oportunidades são premium. Assine para ver as chances e as odds de
+            valor de cada aposta.
+          </span>
+          <span
+            style={{
+              font: '600 13px var(--font-ui)',
+              color: 'var(--green-ink)',
+              background: 'var(--green)',
+              borderRadius: 'var(--radius-sm)',
+              padding: '7px 12px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            Assinar
+          </span>
+        </Link>
+      )}
+
       {error ? (
         <Notice tone="error">Não foi possível carregar as oportunidades.</Notice>
       ) : items === null ? (
@@ -58,7 +96,12 @@ export default function OpportunitiesPage() {
       ) : (
         <div style={{ display: 'grid', gap: 10 }}>
           {items.map((o, i) => (
-            <OpportunityCard key={`${o.matchId}-${o.market}-${o.side}-${o.threshold}`} o={o} rank={i + 1} />
+            <OpportunityCard
+              key={`${o.matchId}-${o.market}-${o.side}-${o.threshold}`}
+              o={o}
+              rank={i + 1}
+              locked={!isSubscribed}
+            />
           ))}
         </div>
       )}
@@ -66,7 +109,15 @@ export default function OpportunitiesPage() {
   );
 }
 
-function OpportunityCard({ o, rank }: { o: Opportunity; rank: number }) {
+function OpportunityCard({
+  o,
+  rank,
+  locked,
+}: {
+  o: Opportunity;
+  rank: number;
+  locked: boolean;
+}) {
   const pick = pickLabel(o.market, o.side, o.threshold);
 
   return (
@@ -135,11 +186,30 @@ function OpportunityCard({ o, rank }: { o: Opportunity; rank: number }) {
 
       {/* números: chance + odd mínima */}
       <div style={{ textAlign: 'right', display: 'grid', gap: 2 }}>
-        <span className="mono" style={{ font: '700 18px var(--font-mono)', color: 'var(--green)' }}>
-          {fmtPercent(o.prob)}
+        <span
+          className="mono"
+          style={{
+            font: '700 18px var(--font-mono)',
+            color: 'var(--green)',
+            filter: locked ? 'blur(5px)' : undefined,
+            userSelect: locked ? 'none' : undefined,
+          }}
+          aria-hidden={locked}
+        >
+          {locked ? '00%' : fmtPercent(o.prob)}
         </span>
-        <span className="mono" style={{ font: '600 13px var(--font-mono)', color: 'var(--text-2)', whiteSpace: 'nowrap' }}>
-          vale ≥ {fmtOdd(o.minOdd)}
+        <span
+          className="mono"
+          style={{
+            font: '600 13px var(--font-mono)',
+            color: 'var(--text-2)',
+            whiteSpace: 'nowrap',
+            filter: locked ? 'blur(5px)' : undefined,
+            userSelect: locked ? 'none' : undefined,
+          }}
+          aria-hidden={locked}
+        >
+          vale ≥ {locked ? '0,00' : fmtOdd(o.minOdd)}
         </span>
       </div>
     </Link>

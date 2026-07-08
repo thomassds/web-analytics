@@ -3,6 +3,7 @@ import { Archivo, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { TopBar } from '@/components/TopBar';
 import { AuthProvider } from '@/components/AuthProvider';
+import { SubscriptionProvider } from '@/components/SubscriptionProvider';
 
 const archivo = Archivo({
   subsets: ['latin'],
@@ -30,8 +31,10 @@ export default function RootLayout({
     <html lang="pt-BR" className={`${archivo.variable} ${plexMono.variable}`}>
       <body>
         <AuthProvider>
-          <TopBar />
-          {children}
+          <SubscriptionProvider>
+            <TopBar />
+            {children}
+          </SubscriptionProvider>
         </AuthProvider>
       </body>
     </html>
